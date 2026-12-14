@@ -1,0 +1,19 @@
+# terraform-docs writes the inputs and outputs table of each module's README, between the
+# BEGIN_TF_DOCS and END_TF_DOCS markers. CI fails if a README is out of date:
+# run ./scripts/check.sh docs-fix and commit the result.
+formatter: markdown table
+
+output:
+  file: README.md
+  mode: inject
+
+sort:
+  enabled: true
+  by: required
+
+settings:
+  anchor: false
+  escape: true
+  hide-empty: true
+  html: false
+  lockfile: false
