@@ -15,5 +15,5 @@ settings:
   anchor: false
   escape: true
   hide-empty: true
-  html: false
+  html: true
   lockfile: false
