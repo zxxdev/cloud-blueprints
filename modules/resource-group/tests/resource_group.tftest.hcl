@@ -25,6 +25,11 @@ run "name_follows_the_convention" {
     condition     = azurerm_resource_group.this.name == "rg-shop-prod-weu"
     error_message = "Expected rg-shop-prod-weu, got ${azurerm_resource_group.this.name}."
   }
+
+  assert {
+    condition     = output.name_suffix == "shop-prod-weu"
+    error_message = "The suffix for the other resources should be the name without rg-, got ${output.name_suffix}."
+  }
 }
 
 run "region_code_comes_from_the_location" {
