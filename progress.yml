@@ -36,9 +36,32 @@ areas:
       - id: rules.no-overlap
         title: Address ranges of the networks do not overlap
         evidence: junit
+        tests:
+          - { name: overlapping_spokes_are_rejected, classname: tests/hub_spoke.tftest.hcl }
+          - { name: spoke_overlapping_the_hub_is_rejected, classname: tests/hub_spoke.tftest.hcl }
+          - { name: spoke_overlapping_the_office_is_rejected, classname: tests/hub_spoke.tftest.hcl }
+          - { name: hub_overlapping_the_office_is_rejected, classname: tests/hub_spoke.tftest.hcl }
+          - { name: ranges_next_to_each_other_are_accepted, classname: tests/hub_spoke.tftest.hcl }
+          - { name: overlapping_subnets_are_rejected, classname: tests/virtual_network.tftest.hcl }
+          - { name: subnet_outside_the_network_is_rejected, classname: tests/virtual_network.tftest.hcl }
       - id: rules.peering-both-ways
         title: Every peering exists in both directions
         evidence: junit
+        tests:
+          - { name: hub_side_points_at_the_spoke, classname: tests/vnet_peering.tftest.hcl }
+          - { name: spoke_side_points_at_the_hub, classname: tests/vnet_peering.tftest.hcl }
+          - { name: every_spoke_is_peered_both_ways, classname: tests/hub_spoke.tftest.hcl }
+      - id: rules.nsg-on-every-subnet
+        title: Every subnet has its own network security group, except those Azure manages
+        evidence: junit
+        tests:
+          - { name: every_subnet_gets_its_own_security_group, classname: tests/virtual_network.tftest.hcl }
+          - { name: gateway_subnet_keeps_its_name_and_has_no_security_group, classname: tests/virtual_network.tftest.hcl }
+      - id: rules.no-internet-inbound
+        title: No security rule lets the whole internet in
+        evidence: junit
+        tests:
+          - { name: inbound_rule_from_the_internet_is_rejected, classname: tests/virtual_network.tftest.hcl }
       - id: rules.no-public-access
         title: No storage or database reachable from the internet
         evidence: junit
