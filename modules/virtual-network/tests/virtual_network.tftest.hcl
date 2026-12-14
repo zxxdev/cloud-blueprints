@@ -51,6 +51,15 @@ run "every_subnet_gets_its_own_security_group" {
   }
 }
 
+run "security_group_also_filters_private_endpoints" {
+  command = plan
+
+  assert {
+    condition     = alltrue([for subnet in azurerm_subnet.this : subnet.private_endpoint_network_policies == "Enabled"])
+    error_message = "Private endpoints should be filtered by the subnet's security group and routes too."
+  }
+}
+
 run "gateway_subnet_keeps_its_name_and_has_no_security_group" {
   command = plan
 

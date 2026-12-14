@@ -82,6 +82,10 @@ resource "azurerm_subnet" "this" {
   # reach the internet through a path someone chose (an appliance in the hub, a NAT gateway).
   # Left to Azure's default on the subnets it manages.
   default_outbound_access_enabled = contains(local.azure_managed_subnets, each.key) ? null : false
+
+  # Azure leaves private endpoints out of a subnet's security group and route table unless this
+  # is on. On, a private endpoint here is filtered by the same rules as everything else.
+  private_endpoint_network_policies = contains(local.azure_managed_subnets, each.key) ? null : "Enabled"
 }
 
 resource "azurerm_network_security_group" "this" {

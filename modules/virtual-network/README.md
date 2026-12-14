@@ -34,6 +34,7 @@ module "network" {
 | Every subnet has its own security group | Created by the module, one per subnet; not on `GatewaySubnet` and the other subnets Azure manages | `every_subnet_gets_its_own_security_group`<br>`gateway_subnet_keeps_its_name_and_has_no_security_group` |
 | No rule lets the whole internet in | Validation: no inbound `Allow` from `*`, `0.0.0.0/0`, `Internet` or `Any` | `inbound_rule_from_the_internet_is_rejected` |
 | No implicit way out to the internet | `default_outbound_access_enabled = false` on every subnet the module creates | `subnets_have_no_default_way_out_to_the_internet` |
+| Private endpoints are filtered like the rest of the subnet | Network policies for private endpoints on in every subnet the module creates (Azure leaves them off) | `security_group_also_filters_private_endpoints` |
 | A route to an appliance says where the appliance is | Validation on `routes` | `appliance_route_without_an_address_is_rejected` |
 
 The tests are in [tests/virtual_network.tftest.hcl](tests/virtual_network.tftest.hcl). They run
