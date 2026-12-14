@@ -1,0 +1,19 @@
+# Terraform working folders and anything that could hold real values or state.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+*.tfvars
+*.tfvars.json
+
+# Written by the checks.
+reports/
+roadmap-badges/
+
+# .terraform.lock.hcl is NOT ignored: it pins each provider's version and hashes.
