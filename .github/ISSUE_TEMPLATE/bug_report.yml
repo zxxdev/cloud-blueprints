@@ -1,0 +1,26 @@
+name: Bug report
+description: A module or blueprint is wrong, or a check passes or fails when it should not.
+labels: [bug]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Module or blueprint
+      description: The folder, such as `modules/resource-group`.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: >-
+        The command you ran and its output, and what you expected instead. Leave out real
+        subscription and tenant IDs, names and domains.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Output of `terraform version`, and the provider version.
+      placeholder: Terraform v1.17.3, azurerm 5.16.0
