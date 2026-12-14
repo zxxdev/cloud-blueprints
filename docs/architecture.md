@@ -8,23 +8,26 @@ repository is laid out and what happens to a change.
 ```mermaid
 flowchart LR
   accTitle: Which modules each blueprint uses
-  accDescr: resource-group feeds every blueprint; virtual-network and vnet-peering feed hub-and-spoke; the planned modules and blueprints are dashed.
+  accDescr: resource-group feeds every blueprint; virtual-network feeds both finished blueprints; vnet-peering feeds hub-and-spoke; private-endpoint and private-dns-zone feed private access; the planned web app is dashed.
   subgraph modules["modules/ (reusable pieces)"]
     rg["resource-group<br/>name and required tags"]
     net["virtual-network<br/>subnets, NSGs, routes"]
     peer["vnet-peering<br/>both halves"]
-    more["private endpoint, ...<br/>(planned)"]
+    pep["private-endpoint<br/>private address, DNS record"]
+    dns["private-dns-zone<br/>zone, network links"]
   end
-  subgraph blueprints["blueprints/"]
+  subgraph blueprints["blueprints/ (designs built from them)"]
     hub["hub-and-spoke"]
-    priv["private access<br/>(planned)"]
+    priv["private access"]
     web["web app<br/>(planned)"]
   end
-  rg --> hub & priv & web
-  net & peer --> hub
+  rg --> hub & priv
+  rg -.-> web
+  net --> hub & priv
+  peer --> hub
+  pep & dns --> priv
   classDef planned stroke-dasharray:5 5
-  class more,priv,web planned
-  more -.-> hub & priv & web
+  class web planned
 ```
 
 - **Modules** are small and do one thing, with inputs, outputs and their own tests. A rule that
