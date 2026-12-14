@@ -1,0 +1,16 @@
+name: Suggestion
+description: An idea to improve a blueprint, a rule it should check, or a design worth adding.
+labels: [feat]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would it improve
+      description: The problem you ran into, or the design question you were trying to answer.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How you think it could work, and what it would cost if deployed. Rough is fine.
