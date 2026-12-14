@@ -7,16 +7,23 @@ repository is laid out and what happens to a change.
 
 ```mermaid
 flowchart LR
+  accTitle: Which modules each blueprint uses
+  accDescr: resource-group feeds every blueprint; virtual-network and vnet-peering feed hub-and-spoke; the planned modules and blueprints are dashed.
   subgraph modules["modules/ (reusable pieces)"]
     rg["resource-group<br/>name and required tags"]
-    more["network, private endpoint, ...<br/>(planned)"]
+    net["virtual-network<br/>subnets, NSGs, routes"]
+    peer["vnet-peering<br/>both halves"]
+    more["private endpoint, ...<br/>(planned)"]
   end
-  subgraph blueprints["blueprints/ (planned)"]
+  subgraph blueprints["blueprints/"]
     hub["hub-and-spoke"]
-    priv["private access"]
-    web["web app"]
+    priv["private access<br/>(planned)"]
+    web["web app<br/>(planned)"]
   end
   rg --> hub & priv & web
+  net & peer --> hub
+  classDef planned stroke-dasharray:5 5
+  class more,priv,web planned
   more -.-> hub & priv & web
 ```
 
@@ -24,7 +31,8 @@ flowchart LR
   every blueprint needs, such as the required tags, lives in a module, so it is written and tested
   once.
 - **Blueprints** are root modules: they put modules together for one design and have their own
-  tests, diagram and cost estimate. A blueprint can be applied on its own, if someone chooses to.
+  tests and diagram, and a monthly cost estimate as each one is finished. A blueprint can be
+  applied on its own, if someone chooses to.
 - Each folder with Terraform files is checked on its own, and each keeps its
   `.terraform.lock.hcl`, which pins the provider's version and the hashes of its files.
 
