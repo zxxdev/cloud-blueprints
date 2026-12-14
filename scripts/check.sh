@@ -12,7 +12,7 @@
 #   validate        terraform init without a backend, then terraform validate, in every root
 #   lint            TFLint with the terraform and azurerm rulesets
 #   security        Trivy: misconfigurations and secrets; any finding fails
-#   docs            module READMEs match terraform-docs (docs-fix rewrites them)
+#   docs            module and blueprint READMEs match terraform-docs (docs-fix rewrites them)
 #   test            terraform test with mocked providers; JUnit reports in reports/
 set -euo pipefail
 
@@ -31,9 +31,9 @@ step() { printf '\n== %s\n' "$*"; }
 # list is read into an array, not piped into a loop, so a failed find stops the script, and an
 # empty list is an error: a check that found nothing to check must not pass.
 roots=()
-modules=()
+documented=()
 list_roots() {
-  local found_roots found_modules
+  local found_roots found_modules found_blueprints="" found_documented
   local -a tops=(modules)
   if [[ ! -d modules ]]; then
     echo "error: modules/ does not exist" >&2
@@ -48,7 +48,12 @@ list_roots() {
     exit 1
   fi
   mapfile -t roots <<< "$found_roots"
-  mapfile -t modules <<< "$found_modules"
+  # Each module and each blueprint has a README with its inputs and outputs.
+  if [[ -d blueprints ]]; then
+    found_blueprints=$(find blueprints -mindepth 1 -maxdepth 1 -type d | sort)
+  fi
+  found_documented=$(printf '%s\n' "$found_modules" "$found_blueprints" | sed '/^$/d')
+  mapfile -t documented <<< "$found_documented"
 }
 
 check_no_credentials() {
@@ -134,7 +139,7 @@ check_security() {
 
 check_docs() {
   local dir
-  for dir in "${modules[@]}"; do
+  for dir in "${documented[@]}"; do
     step "terraform-docs: $dir"
     terraform-docs --config "$repo/.terraform-docs.yml" --output-check "$dir"
   done
@@ -142,7 +147,7 @@ check_docs() {
 
 fix_docs() {
   local dir
-  for dir in "${modules[@]}"; do
+  for dir in "${documented[@]}"; do
     terraform-docs --config "$repo/.terraform-docs.yml" "$dir"
   done
 }
