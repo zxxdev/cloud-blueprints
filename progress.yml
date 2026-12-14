@@ -65,6 +65,19 @@ areas:
       - id: rules.no-public-access
         title: No storage or database reachable from the internet
         evidence: junit
+        tests:
+          - { name: nothing_is_reachable_from_the_internet, classname: tests/private_access.tftest.hcl }
+          - { name: every_service_has_a_private_endpoint, classname: tests/private_access.tftest.hcl }
+          - { name: security_group_also_filters_private_endpoints, classname: tests/virtual_network.tftest.hcl }
+      - id: rules.private-dns
+        title: Every private endpoint writes its address in a private DNS zone linked to the networks that use it
+        evidence: junit
+        tests:
+          - { name: every_endpoint_writes_in_its_own_zone, classname: tests/private_access.tftest.hcl }
+          - { name: zones_are_linked_to_the_workload_network, classname: tests/private_access.tftest.hcl }
+          - { name: endpoint_registers_in_the_private_dns_zone, classname: tests/private_endpoint.tftest.hcl }
+          - { name: every_network_is_linked_to_the_zone, classname: tests/private_dns_zone.tftest.hcl }
+          - { name: machines_do_not_register_in_the_zone, classname: tests/private_dns_zone.tftest.hcl }
       - id: rules.no-secrets
         title: No secret in the code or the state
         evidence: junit

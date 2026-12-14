@@ -1,0 +1,19 @@
+# Trivy findings accepted on purpose, each with its reason. Read by ./scripts/check.sh security.
+# Everything else Trivy finds, at any severity, fails the check.
+misconfigurations:
+  - id: AZU-0058
+    paths:
+      - blueprints/private-access/main.tf
+    statement: >-
+      Geo-redundant storage keeps a second copy in another region and costs about twice as much.
+      The blueprint starts at LRS, the cheapest; storage_replication takes GRS or GZRS when the
+      data must survive the loss of a whole region.
+
+  - id: AZU-0057
+    paths:
+      - blueprints/private-access/main.tf
+    statement: >-
+      Trivy checks the classic Storage Analytics logs. Azure now sends storage logs to Log
+      Analytics through a diagnostic setting instead, which Trivy does not look for. Until the
+      web-app blueprint adds the workspace, the storage account logs nothing; the diagnostic
+      setting comes with it.

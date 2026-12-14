@@ -11,8 +11,8 @@ override.tf.json
 *_override.tf.json
 *.tfvars
 *.tfvars.json
-# Except the example address plan each blueprint ships: made-up values, checked by the tests.
-!blueprints/*/network.auto.tfvars
+# Except the example values each blueprint ships: made-up values, checked by the tests.
+!blueprints/*/*.auto.tfvars
 
 # Written by the checks.
 reports/
