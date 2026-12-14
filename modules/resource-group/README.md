@@ -1,5 +1,7 @@
 # resource-group
 
+Part of [cloud-blueprints](../../README.md).
+
 Creates one Azure resource group with a name built from its inputs and the tags every resource
 group in this repository must carry. The blueprints start from it.
 
@@ -65,5 +67,6 @@ against a mocked provider, so they check the module's logic, not that Azure acce
 | id | Resource ID of the resource group. |
 | location | Azure region of the resource group. |
 | name | Name of the resource group, such as `rg-shop-prod-weu`. |
+| name\_suffix | The name without its `rg-` prefix, such as `shop-prod-weu`, for the other resources of the workload: `vnet-shop-prod-weu`. |
 | tags | All the tags on the resource group: the required ones and the extra ones. Resources in the group can take them as they are. |
 <!-- END_TF_DOCS -->

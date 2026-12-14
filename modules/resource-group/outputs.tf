@@ -8,6 +8,11 @@ output "name" {
   value       = azurerm_resource_group.this.name
 }
 
+output "name_suffix" {
+  description = "The name without its `rg-` prefix, such as `shop-prod-weu`, for the other resources of the workload: `vnet-shop-prod-weu`."
+  value       = local.name_suffix
+}
+
 output "location" {
   description = "Azure region of the resource group."
   value       = azurerm_resource_group.this.location
