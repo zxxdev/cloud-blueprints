@@ -25,8 +25,8 @@ flowchart LR
 > so each design is checked as code, the way a change is reviewed before it is applied. What that
 > proves, and what it cannot: [What is checked](#what-is-checked-and-what-is-not).
 
-**Status:** the checks, CI and the first blueprint (the hub-and-spoke network) are done. The
-other five come next, one at a time ([plan](blueprints/README.md)).
+**Status:** the checks, CI and the first two blueprints (the hub-and-spoke network and private
+access) are done. The other four come next, one at a time ([plan](blueprints/README.md)).
 
 ## Contents
 
@@ -60,8 +60,11 @@ when you would need it.
 | [modules/resource-group](modules/resource-group) | Resource group: name built from its inputs, European regions only, four tags the caller cannot replace | Done, with tests |
 | [modules/virtual-network](modules/virtual-network) | Virtual network, subnets, a security group per subnet and an optional route table; refuses overlapping or public ranges | Done, with tests |
 | [modules/vnet-peering](modules/vnet-peering) | Both halves of a hub-to-spoke peering, always together | Done, with tests |
+| [modules/private-endpoint](modules/private-endpoint) | Private endpoint for a service, with its address written in a private DNS zone | Done, with tests |
+| [modules/private-dns-zone](modules/private-dns-zone) | Private DNS zone for private endpoints, linked to the networks that use them | Done, with tests |
 | [blueprints/hub-spoke](blueprints/hub-spoke) | Hub-and-spoke network: a hub, two spokes, peerings, security groups, routes through the hub | Done, with tests; cost estimate to come |
-| [blueprints/](blueprints/README.md) | Five more designs: private access, web app, governance, office VPN, the same on AWS | Planned |
+| [blueprints/private-access](blueprints/private-access) | Storage and a PostgreSQL database with public access off, reached through private endpoints; no keys or passwords | Done, with tests; cost estimate to come |
+| [blueprints/](blueprints/README.md) | Four more designs: web app, governance, office VPN, the same on AWS | Planned |
 
 The module in use:
 
@@ -112,23 +115,26 @@ Modules are small, tested pieces; each blueprint puts them together for one desi
 ```mermaid
 flowchart LR
   accTitle: Which modules each blueprint uses
-  accDescr: resource-group feeds every blueprint; virtual-network and vnet-peering feed hub-and-spoke; the planned modules and blueprints are dashed.
+  accDescr: resource-group feeds every blueprint; virtual-network feeds both finished blueprints; vnet-peering feeds hub-and-spoke; private-endpoint and private-dns-zone feed private access; the planned web app is dashed.
   subgraph modules["modules/ (reusable pieces)"]
     rg["resource-group<br/>name and required tags"]
     net["virtual-network<br/>subnets, NSGs, routes"]
     peer["vnet-peering<br/>both halves"]
-    more["private endpoint, ...<br/>(planned)"]
+    pep["private-endpoint<br/>private address, DNS record"]
+    dns["private-dns-zone<br/>zone, network links"]
   end
-  subgraph blueprints["blueprints/"]
+  subgraph blueprints["blueprints/ (designs built from them)"]
     hub["hub-and-spoke"]
-    priv["private access<br/>(planned)"]
+    priv["private access"]
     web["web app<br/>(planned)"]
   end
-  rg --> hub & priv & web
-  net & peer --> hub
+  rg --> hub & priv
+  rg -.-> web
+  net --> hub & priv
+  peer --> hub
+  pep & dns --> priv
   classDef planned stroke-dasharray:5 5
-  class more,priv,web planned
-  more -.-> hub & priv & web
+  class web planned
 ```
 
 A change goes through the checks below, in that order. The pipeline and an example of a test
@@ -142,6 +148,7 @@ against the simulated provider are in [docs/architecture.md](docs/architecture.m
 | [Validate without deploying](docs/adr/0002-validate-without-deploying.md) | Every change is checked for free and with no secret; what stays unproved is written down. |
 | [Tools pinned by checksum](docs/adr/0003-tools-pinned-by-checksum.md) | After the Trivy action was compromised in March 2026, CI downloads each tool and checks its SHA-256 instead of running its action. |
 | [NSGs, not a managed firewall](docs/adr/0004-nsg-not-managed-firewall.md) | Security groups are free and enough for isolated workloads; the firewall is billed by the hour, and the ADR says when it becomes worth it. |
+| [Private endpoints, not service endpoints](docs/adr/0005-private-endpoint-not-service-endpoint.md) | The data has no public address to open by mistake, and the office can reach it over the VPN; each endpoint is a small hourly cost. |
 
 ## What is checked, and what is not
 
@@ -155,7 +162,7 @@ On every change, CI runs [scripts/check.sh](scripts/check.sh):
 | [TFLint](https://github.com/terraform-linters/tflint) with the azurerm ruleset | Terraform conventions, documented variables and outputs, valid Azure SKUs and sizes. |
 | [Trivy](https://github.com/aquasecurity/trivy) | No known insecure configuration and no secret in the files. Any finding fails. |
 | [terraform-docs](https://github.com/terraform-docs/terraform-docs) | Each module's and blueprint's README lists its current inputs and outputs. |
-| `terraform test` with mocked providers | The logic: names, tags, refused values, address ranges that do not overlap, peerings in both directions, routes. |
+| `terraform test` with mocked providers | The logic: names, tags, refused values, address ranges that do not overlap, peerings in both directions, routes, no public access, private endpoints and their DNS zones. |
 
 **Not proved**, because nothing reaches Azure:
 
