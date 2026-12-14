@@ -1,0 +1,30 @@
+# Dependabot version updates, waiting 7 days after each release.
+# It raises the actions (pinned by SHA) and the providers in each module's .terraform.lock.hcl.
+# It cannot read scripts/install-tools.sh, so Terraform, TFLint, Trivy and terraform-docs are
+# raised by hand: see CONTRIBUTING.md. New module folders are covered by the glob.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns:
+          - "*"
+
+  - package-ecosystem: terraform
+    directories:
+      - /modules/*
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    groups:
+      providers:
+        patterns:
+          - "*"

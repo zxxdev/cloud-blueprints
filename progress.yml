@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/zxxdev/roadmap-badges/main/schema/progress.schema.json
+#
+# What cloud-blueprints sets out to do, for roadmap-badges (https://github.com/zxxdev/roadmap-badges).
+# CI runs it on every change with the terraform test reports; the badges are not published yet.
+#
+# An item is done when all the tests linked to it pass. terraform test names a test after its
+# `run` block, which cannot hold a tag, so items list their tests by name and by file
+# (classname). Adding items lowers the percentage, and that is fine; items are never removed to
+# raise it: a dropped item stays, with `dropped:` and its reason.
+project: cloud-blueprints
+areas:
+  - id: rules
+    title: Design rules proved by a test
+    items:
+      - id: rules.naming
+        title: Names follow the convention (type, workload, environment, region)
+        evidence: junit
+        tests:
+          - { name: name_follows_the_convention, classname: tests/resource_group.tftest.hcl }
+          - { name: region_code_comes_from_the_location, classname: tests/resource_group.tftest.hcl }
+          - { name: every_allowed_region_has_its_code, classname: tests/resource_group.tftest.hcl }
+      - id: rules.allowed-regions
+        title: Resources only in the allowed European regions
+        evidence: junit
+        tests:
+          - { name: every_allowed_region_has_its_code, classname: tests/resource_group.tftest.hcl }
+          - { name: region_outside_europe_is_rejected, classname: tests/resource_group.tftest.hcl }
+          - { name: european_region_not_in_the_list_is_rejected, classname: tests/resource_group.tftest.hcl }
+      - id: rules.required-tags
+        title: Every resource group carries the workload, environment, owner and managed-by tags
+        evidence: junit
+        tests:
+          - { name: required_tags_are_set, classname: tests/resource_group.tftest.hcl }
+          - { name: required_tag_cannot_be_overridden, classname: tests/resource_group.tftest.hcl }
+          - { name: managed_by_tag_cannot_be_overridden, classname: tests/resource_group.tftest.hcl }
+      - id: rules.no-overlap
+        title: Address ranges of the networks do not overlap
+        evidence: junit
+      - id: rules.peering-both-ways
+        title: Every peering exists in both directions
+        evidence: junit
+      - id: rules.no-public-access
+        title: No storage or database reachable from the internet
+        evidence: junit
+      - id: rules.no-secrets
+        title: No secret in the code or the state
+        evidence: junit
+      - id: rules.tags-policy
+        title: A resource without the required tags breaks an Azure Policy
+        evidence: junit
+
+  - id: blueprints
+    title: Blueprints with tests, a clean scan, a diagram and a cost estimate
+    items:
+      - { id: blueprints.hub-spoke, title: Hub-and-spoke network, evidence: junit }
+      - { id: blueprints.private-access, title: Private access with private endpoints and DNS, evidence: junit }
+      - { id: blueprints.web-app, title: "Web app with database, Key Vault and managed identity", evidence: junit }
+      - { id: blueprints.governance, title: "Governance: policies, roles, locks and budgets", evidence: junit }
+      - { id: blueprints.office-vpn, title: Site-to-site VPN to an office, evidence: junit }
+      - { id: blueprints.aws, title: The network and a static site on AWS, evidence: junit }
