@@ -45,7 +45,7 @@ come next, one at a time ([plan](blueprints/README.md)).
 
 Designing cloud infrastructure in a portal teaches the concepts; writing it as code is what makes
 it reviewable, repeatable and testable. This repository takes the designs covered by the Azure
-administration, networking and architecture exams (AZ-104, AZ-700 and AZ-305) and writes them as
+administration, networking and architecture exams and writes them as
 Terraform: a hub-and-spoke network, private access to managed services, a web app without
 passwords, governance rules, an office VPN, and one equivalent on AWS.
 
